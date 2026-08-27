@@ -1,0 +1,214 @@
+<title>오늘의 상영작</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg: #f6f1e6;
+    --bg-deep: #efe4c9;
+    --surface: #fffdf8;
+    --ink: #241c14;
+    --ink-soft: #7a6c56;
+    --line: #ddcda6;
+    --accent: #d9642c;
+    --accent-deep: #b74f1f;
+    --accent-tint: #f4d9c3;
+    --netflix: #c23327;
+    --disney: #1c5fa8;
+    --shadow: 30 20% 20%;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #171310;
+      --bg-deep: #0f0c0a;
+      --surface: #241e17;
+      --ink: #f3e9d8;
+      --ink-soft: #b3a288;
+      --line: #3d3227;
+      --accent: #f0863f;
+      --accent-deep: #ffa564;
+      --accent-tint: #4a2e1c;
+      --netflix: #ef5b4e;
+      --disney: #5b9be0;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #171310;
+    --bg-deep: #0f0c0a;
+    --surface: #241e17;
+    --ink: #f3e9d8;
+    --ink-soft: #b3a288;
+    --line: #3d3227;
+    --accent: #f0863f;
+    --accent-deep: #ffa564;
+    --accent-tint: #4a2e1c;
+    --netflix: #ef5b4e;
+    --disney: #5b9be0;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Gowun Dodum', 'Malgun Gothic', sans-serif;
+    padding: 40px 20px 64px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .sheet { width: 100%; max-width: 980px; }
+
+  .marquee {
+    position: relative;
+    background: var(--bg-deep);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 28px 32px 22px;
+    margin-bottom: 34px;
+    overflow: hidden;
+  }
+  .bulbs { position: absolute; inset: 0; display: flex; justify-content: space-between; padding: 8px 14px; pointer-events: none; }
+  .bulbs span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); opacity: 0.35; align-self: flex-start; animation: blink 2.6s ease-in-out infinite; }
+  .bulbs span:nth-child(odd) { animation-delay: 0s; }
+  .bulbs span:nth-child(even) { animation-delay: 1.3s; }
+  @keyframes blink { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.9; } }
+  @media (prefers-reduced-motion: reduce) { .bulbs span { animation: none; opacity: 0.7; } }
+
+  .eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.14em; color: var(--accent-deep); text-transform: uppercase; }
+  .marquee h1 { font-family: 'Black Han Sans', sans-serif; font-weight: 400; font-size: clamp(28px, 5vw, 40px); margin: 6px 0 14px; text-wrap: balance; letter-spacing: 0.01em; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { font-family: 'JetBrains Mono', monospace; font-size: 12px; letter-spacing: 0.03em; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink-soft); background: var(--surface); }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+
+  .ticket {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px hsl(var(--shadow) / 0.05);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+  .ticket:hover { transform: translateY(-3px); box-shadow: 0 10px 22px hsl(var(--shadow) / 0.12); }
+
+  .stub { padding: 16px 20px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .platform { display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; color: #fff; }
+  .platform.netflix { background: var(--netflix); }
+  .platform.disney  { background: var(--disney); }
+  .runtime { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .runtime.over { color: var(--accent-deep); font-weight: 600; }
+
+  .perf { position: relative; height: 0; border-top: 2px dashed var(--line); margin: 0 18px; }
+  .perf::before, .perf::after { content: ""; position: absolute; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); }
+  .perf::before { left: -27px; }
+  .perf::after  { right: -27px; }
+
+  .body-area { padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  .ticket h2 { font-family: 'Black Han Sans', sans-serif; font-weight: 400; font-size: 21px; margin: 0; line-height: 1.25; text-wrap: balance; }
+  .meta { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--ink-soft); letter-spacing: 0.02em; margin-top: 4px; display: block; }
+  .synopsis { font-size: 14.5px; line-height: 1.65; color: var(--ink); }
+
+  .why { background: var(--accent-tint); border-radius: 10px; padding: 12px 14px; font-size: 14px; line-height: 1.6; }
+  .why b { display: block; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-deep); margin-bottom: 5px; }
+
+  .note { font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+
+  .watch { margin-top: auto; display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 600; color: var(--accent-deep); text-decoration: none; padding-top: 4px; }
+  .watch:hover { text-decoration: underline; }
+  .watch:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+  .footer { margin-top: 30px; display: flex; align-items: center; gap: 12px; padding: 14px 20px; border: 1px dashed var(--line); border-radius: 12px; color: var(--ink-soft); font-size: 14px; }
+  .footer .tag { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-deep); white-space: nowrap; }
+</style>
+
+<div class="sheet">
+  <header class="marquee">
+    <div class="bulbs">
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <p class="eyebrow">Tonight's Screening</p>
+    <h1>친구랑 볼 코미디 &amp; 스포츠 3편</h1>
+    <div class="chips">
+      <span class="chip">🙌 친구랑</span>
+      <span class="chip">코미디 · 스포츠</span>
+      <span class="chip">⏱ 2시간 정도</span>
+      <span class="chip">넷플릭스 · 디즈니+</span>
+    </div>
+  </header>
+
+  <section class="grid">
+
+    <article class="ticket">
+      <div class="stub">
+        <span class="platform disney">Disney+</span>
+        <span class="runtime">115분</span>
+      </div>
+      <div class="perf"></div>
+      <div class="body-area">
+        <div>
+          <h2>프리 가이</h2>
+          <span class="meta">2021 · SF / 액션코미디</span>
+        </div>
+        <p class="synopsis">게임 속 배경 NPC로 매일 같은 하루를 반복하던 '가이'가, 어느 날 나타난 한 여자 때문에 자기 세계의 진실을 알게 되면서 벌어지는 이야기.</p>
+        <div class="why">
+          <b>왜 이거야</b>
+          115분으로 두 시간 안에 끝나고, 게임 세상 속 좌충우돌 활극이라 친구들끼리 리액션하면서 보기 딱 좋아. 디즈니+ 쪽에서 콕 찍어 골라봤어.
+        </div>
+        <a class="watch" href="https://www.disneyplus.com/ko-kr/browse/entity-7097fb34-995b-4690-bf44-00be956b426a" target="_blank" rel="noopener">▶ 디즈니+에서 보기</a>
+      </div>
+    </article>
+
+    <article class="ticket">
+      <div class="stub">
+        <span class="platform netflix">Netflix</span>
+        <span class="runtime">111분</span>
+      </div>
+      <div class="perf"></div>
+      <div class="body-area">
+        <div>
+          <h2>극한직업</h2>
+          <span class="meta">2019 · 코미디 / 범죄</span>
+        </div>
+        <p class="synopsis">실적 부진한 마약반 형사들이 잠복수사를 위해 치킨집을 차렸는데, 이 치킨이 대박이 나버리면서 벌어지는 이야기.</p>
+        <div class="why">
+          <b>왜 이거야</b>
+          111분이라 시간 딱 맞고, 코미디 좋아한다고 했으니 이만한 국민 코미디가 없어. 친구들이랑 보면 대사 하나하나에 반응 터지는 타입이야.
+        </div>
+        <a class="watch" href="https://www.netflix.com/title/81168885" target="_blank" rel="noopener">▶ 넷플릭스에서 보기</a>
+      </div>
+    </article>
+
+    <article class="ticket">
+      <div class="stub">
+        <span class="platform netflix">Netflix</span>
+        <span class="runtime over">125분</span>
+      </div>
+      <div class="perf"></div>
+      <div class="body-area">
+        <div>
+          <h2>드림</h2>
+          <span class="meta">2023 · 스포츠 / 코미디드라마</span>
+        </div>
+        <p class="synopsis">한물간 축구선수 홍대가 홈리스 월드컵 대표팀 감독을 떠맡으면서, 운동이라곤 해본 적 없는 사람들과 좌충우돌 팀을 만들어가는 실화 기반 이야기.</p>
+        <div class="why">
+          <b>왜 이거야</b>
+          스포츠 좋아한다고 했으니 이건 꼭 넣고 싶었어. 박서준·아이유 케미도 좋고, 스포츠물 특유의 텐션도 살아있어.
+        </div>
+        <p class="note">※ 125분이라 2시간보다 5분 정도 더 걸려 — 괜찮으면 이거, 시간 빠듯하면 말해줘, 짧은 걸로 바꿔줄게.</p>
+        <a class="watch" href="https://www.netflix.com/kr-en/title/81306293" target="_blank" rel="noopener">▶ 넷플릭스에서 보기</a>
+      </div>
+    </article>
+
+  </section>
+
+  <div class="footer">
+    <span class="tag">Next?</span>
+    <span>이 중에 땡기는 거 있어요? 다른 결로도 다시 골라드릴게요.</span>
+  </div>
+</div>
